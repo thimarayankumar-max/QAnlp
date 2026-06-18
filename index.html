@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Question and Answer Generator</title>
+
+    <style>
+        body {
+            font-family: "Times New Roman", Times, serif;
+            font-size: 18px;
+            line-height: 1.6;
+            margin: 30px;
+        }
+
+        h1, h2, h3 {
+            font-weight: bold;
+        }
+
+        .question {
+            font-weight: bold;
+            font-size: 21px;
+        }
+
+        .answer-title {
+            font-weight: bold;
+            font-size: 20px;
+        }
+
+        pre {
+            font-family: "Times New Roman", Times, serif;
+            font-size: 18px;
+            white-space: pre-wrap;
+            line-height: 1.6;
+            font-weight: normal;
+        }
+
+        button {
+            font-family: "Times New Roman", Times, serif;
+            font-size: 18px;
+            font-weight: bold;
+            padding: 8px 15px;
+        }
+
+        select, input, textarea {
+            font-family: "Times New Roman", Times, serif;
+            font-size: 17px;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>Question and Answer Generation Using NLP with Flask</h1>
+
+<form method="POST" enctype="multipart/form-data">
+
+    <h3>Enter Text</h3>
+    <textarea name="text" rows="10" cols="80">{{ text }}</textarea>
+
+    <br><br>
+
+    <h3>Upload File</h3>
+    <input type="file" name="file" accept=".pdf,.docx,.pptx,.txt">
+
+    <br><br>
+
+    <h3>Question Type</h3>
+    <select name="question_type" required>
+        <option value="" disabled selected>Enter Your Choice</option>
+        <option value="all">All Questions</option>
+        <option value="2">2 Mark</option>
+        <option value="8">8 Mark</option>
+        <option value="13">13 Mark</option>
+        <option value="16">16 Mark</option>
+        <option value="mcq">MCQ Questions</option>
+        <option value="maths">Equation & Problem</option>
+    </select>
+
+    <br><br>
+
+    <h3>No. of Questions</h3>
+    <input type="number"
+           name="question_count"
+           value="{{ question_count }}"
+           placeholder="Enter Your Choice"
+           min="1"
+           max="500">
+
+    <p>Leave empty for automatic page-based generation.</p>
+
+    <button type="submit">Generate Questions</button>
+
+</form>
+
+{% if error %}
+<p style="color:red;"><b>{{ error }}</b></p>
+{% endif %}
+
+<hr>
+
+{% macro format_answer(answer) %}
+{{ answer
+| replace('Introduction:', '<b>Introduction:</b>')
+| replace('Definition:', '<b>Definition:</b>')
+| replace('Meaning:', '<b>Meaning:</b>')
+| replace('Need:', '<b>Need:</b>')
+| replace('Working:', '<b>Working:</b>')
+| replace('Working Principle:', '<b>Working Principle:</b>')
+| replace('Objectives:', '<b>Objectives:</b>')
+| replace('Architecture:', '<b>Architecture:</b>')
+| replace('Advantages:', '<b>Advantages:</b>')
+| replace('Disadvantages:', '<b>Disadvantages:</b>')
+| replace('Applications:', '<b>Applications:</b>')
+| replace('Conclusion:', '<b>Conclusion:</b>')
+| replace('Problem:', '<b>Problem:</b>')
+| replace('Solution:', '<b>Solution:</b>')
+| replace('Final Answer:', '<b>Final Answer:</b>')
+| safe }}
+{% endmacro %}
+
+{% if result.get("two_mark") %}
+<h2>2 Mark Questions</h2>
+{% for item in result.get("two_mark") %}
+<p class="question">Q{{ loop.index }}: {{ item.question }}</p>
+<p class="answer-title">Answer:</p>
+<pre>{{ format_answer(item.answer) }}</pre>
+{% endfor %}
+<hr>
+{% endif %}
+
+{% if result.get("eight_mark") %}
+<h2>8 Mark Questions</h2>
+{% for item in result.get("eight_mark") %}
+<p class="question">Q{{ loop.index }}: {{ item.question }}</p>
+<p class="answer-title">Answer:</p>
+<pre>{{ format_answer(item.answer) }}</pre>
+{% endfor %}
+<hr>
+{% endif %}
+
+{% if result.get("thirteen_mark") %}
+<h2>13 Mark Questions</h2>
+{% for item in result.get("thirteen_mark") %}
+<p class="question">Q{{ loop.index }}: {{ item.question }}</p>
+<p class="answer-title">Answer:</p>
+<pre>{{ format_answer(item.answer) }}</pre>
+{% endfor %}
+<hr>
+{% endif %}
+
+{% if result.get("sixteen_mark") %}
+<h2>16 Mark Questions</h2>
+{% for item in result.get("sixteen_mark") %}
+<p class="question">Q{{ loop.index }}: {{ item.question }}</p>
+<p class="answer-title">Answer:</p>
+<pre>{{ format_answer(item.answer) }}</pre>
+{% endfor %}
+<hr>
+{% endif %}
+
+{% if result.get("mcq") %}
+<h2>MCQ Questions</h2>
+{% for item in result.get("mcq") %}
+<p class="question">Q{{ loop.index }}: {{ item.question }}</p>
+<ol type="A">
+{% for option in item.options %}
+<li>{{ option }}</li>
+{% endfor %}
+</ol>
+<p><b>Correct Answer:</b> {{ item.answer }}</p>
+{% endfor %}
+<hr>
+{% endif %}
+
+{% if result.get("maths") %}
+<h2>Equation & Problem</h2>
+{% for item in result.get("maths") %}
+<p class="question">Q{{ loop.index }}: {{ item.question }}</p>
+<p class="answer-title">Answer:</p>
+<pre>{{ format_answer(item.answer) }}</pre>
+{% endfor %}
+<hr>
+{% endif %}
+
+{% if download_text %}
+<form method="POST" action="/download">
+    <input type="hidden" name="download_text" value="{{ download_text }}">
+    <button type="submit">Download Generated File</button>
+</form>
+{% endif %}
+
+</body>
+</html>
